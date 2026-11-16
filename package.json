@@ -1,0 +1,14 @@
+{
+  "name": "bogyeong-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "차보경 데이터 엔지니어 이력서와 포트폴리오",
+  "scripts": {
+    "check": "node tools/validate.mjs",
+    "preview": "node tools/serve.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
