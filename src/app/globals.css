@@ -1,0 +1,104 @@
+:root {
+  --bg: #ffffff;
+  --fg: #17191c;
+  --muted: #62676e;
+  --faint: #9a9fa6;
+  --line: #e7e8ea;
+  --soft: #f5f6f7;
+  --before: #b3432f;
+  --before-soft: #fbeeeb;
+  --after: #2d6b4c;
+  --after-soft: #e9f3ee;
+  --sans: Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
+  --page: 760px;
+  --header: 56px;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #131415;
+  --fg: #e6e7e8;
+  --muted: #9ba0a6;
+  --faint: #6b7076;
+  --line: #2a2c2f;
+  --soft: #1b1c1e;
+  --before: #e48a74;
+  --before-soft: #2c1d19;
+  --after: #78c39b;
+  --after-soft: #18261f;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header) + 16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.75 var(--sans);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--faint);
+  text-underline-offset: 4px;
+}
+
+a:hover {
+  text-decoration-color: var(--fg);
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip:focus {
+  left: 16px;
+  top: 12px;
+  z-index: 10;
+  background: var(--bg);
+  padding: 4px 8px;
+}

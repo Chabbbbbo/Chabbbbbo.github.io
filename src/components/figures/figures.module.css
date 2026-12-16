@@ -1,0 +1,584 @@
+.figure {
+  margin: 22px 0;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--sans);
+}
+
+.caption {
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+/* 노드 */
+.node rect {
+  fill: var(--bg);
+  stroke: var(--fg);
+  stroke-width: 1.3;
+}
+
+.node line {
+  stroke: var(--fg);
+  stroke-width: 1.3;
+}
+
+.node text {
+  fill: var(--fg);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.nodeSub {
+  fill: var(--muted) !important;
+  font-size: 11.5px !important;
+  font-family: var(--mono);
+  font-weight: 400 !important;
+}
+
+.node-actor rect {
+  fill: var(--soft);
+  stroke: var(--line);
+}
+
+.tone-before rect {
+  stroke: var(--before);
+  fill: var(--before-soft);
+}
+
+.tone-before text {
+  fill: var(--before);
+}
+
+.tone-after rect {
+  stroke: var(--after);
+  fill: var(--after-soft);
+}
+
+.tone-after text {
+  fill: var(--after);
+}
+
+.tone-muted rect {
+  stroke: var(--line);
+}
+
+.tone-muted text {
+  fill: var(--faint);
+}
+
+/* 선 */
+.edge-plain line {
+  stroke: var(--fg);
+  stroke-width: 1.2;
+}
+
+.edge-before line {
+  stroke: var(--before);
+  stroke-width: 1.5;
+}
+
+.edge-after line {
+  stroke: var(--after);
+  stroke-width: 1.5;
+}
+
+.edge-muted line {
+  stroke: var(--faint);
+  stroke-width: 1.2;
+}
+
+.edgeLabelBg {
+  fill: var(--bg);
+}
+
+.edgeLabel {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.edge-before .edgeLabel,
+.edge-before .seqText {
+  fill: var(--before);
+}
+
+.edge-after .edgeLabel,
+.edge-after .seqText {
+  fill: var(--after);
+}
+
+/* 순서도 */
+.actor line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.actor text {
+  fill: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.seqText {
+  font-size: 12px;
+  fill: var(--fg);
+}
+
+.note rect {
+  fill: var(--soft);
+  stroke: var(--line);
+}
+
+.note text {
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.note.tone-before rect {
+  fill: var(--before-soft);
+  stroke: var(--before);
+}
+
+.note.tone-before text {
+  fill: var(--before);
+}
+
+.note.tone-after rect {
+  fill: var(--after-soft);
+  stroke: var(--after);
+}
+
+.note.tone-after text {
+  fill: var(--after);
+}
+
+.loop rect {
+  fill: none;
+  stroke: var(--faint);
+  stroke-dasharray: 3 3;
+}
+
+.loop text {
+  font-size: 11px;
+  fill: var(--muted);
+  font-family: var(--mono);
+}
+
+/* 단계 띠 */
+.chain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px 0;
+}
+
+.chain li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 1.3px solid var(--fg);
+  margin-right: 30px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.chain li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: -24px;
+  top: 50%;
+  width: 16px;
+  border-top: 1.3px solid var(--faint);
+}
+
+.chain li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  right: -25px;
+  top: calc(50% - 4px);
+  border: 4px solid transparent;
+  border-left: 6px solid var(--faint);
+  border-right: 0;
+  margin-top: 0.5px;
+}
+
+.chain li:last-child {
+  margin-right: 0;
+}
+
+.chipLabel {
+  font-weight: 500;
+}
+
+.chipSub {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+
+.chip-before {
+  border-color: var(--before) !important;
+  background: var(--before-soft);
+  color: var(--before);
+}
+
+.chip-after {
+  border-color: var(--after) !important;
+  background: var(--after-soft);
+  color: var(--after);
+}
+
+.chip-muted {
+  border-color: var(--line) !important;
+  color: var(--faint);
+}
+
+/* 전·후 전환 */
+.ba {
+  margin: 22px 0;
+  border: 1px solid var(--line);
+}
+
+.baTabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+
+.baTab {
+  background: none;
+  border: 0;
+  border-right: 1px solid var(--line);
+  padding: 6px 18px;
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.baTab[aria-selected='true'] {
+  color: var(--bg);
+}
+
+.baBefore[aria-selected='true'] {
+  background: var(--before);
+}
+
+.baAfter[aria-selected='true'] {
+  background: var(--after);
+}
+
+.baTab:not([aria-selected='true']):hover {
+  color: var(--fg);
+}
+
+.baBody {
+  padding: 4px 16px;
+}
+
+.baBody .figure {
+  margin: 16px 0;
+}
+
+/* 막대 */
+.bars {
+  display: grid;
+  gap: 18px;
+}
+
+.barLabel {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: 92px 1fr 96px;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.barKey {
+  color: var(--muted);
+}
+
+.barTrack {
+  height: 10px;
+  background: var(--soft);
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  transition: width 0.4s ease;
+}
+
+.bar-before {
+  background: var(--before);
+}
+
+.bar-after {
+  background: var(--after);
+}
+
+.barValue {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.value-before {
+  color: var(--before);
+}
+
+.value-after {
+  color: var(--after);
+}
+
+/* DB 왕복 */
+.trips {
+  display: grid;
+  gap: 12px;
+}
+
+.trip {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: center;
+  gap: 14px;
+}
+
+.tripCount {
+  font: 22px var(--mono);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tripBoxes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.tripBox {
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--fg);
+}
+
+.tripFirst .tripBox {
+  border-color: var(--before);
+  background: var(--before-soft);
+}
+
+.tripFirst .tripCount {
+  color: var(--before);
+}
+
+.tripLast .tripBox {
+  border-color: var(--after);
+  background: var(--after);
+}
+
+.tripLast .tripCount {
+  color: var(--after);
+}
+
+.tripWhy {
+  margin-left: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* 파일 재사용 */
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.file {
+  width: 132px;
+  padding: 10px 12px;
+  border: 1.3px solid var(--line);
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.file strong {
+  display: block;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.fileSent {
+  border-color: var(--after);
+  background: var(--after-soft);
+  color: var(--after);
+}
+
+.fileSent strong {
+  color: var(--after);
+}
+
+/* 1분 단위 표 */
+.minutes {
+  border-collapse: collapse;
+  font-size: 14px;
+  min-width: 260px;
+}
+
+.minutes th,
+.minutes td {
+  text-align: left;
+  padding: 6px 24px 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.minutes th {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.minutes td:first-child {
+  font-family: var(--mono);
+}
+
+.na td {
+  color: var(--after);
+  background: var(--after-soft);
+}
+
+.gap td {
+  color: var(--before);
+  font-size: 12.5px;
+}
+
+/* 그림 안 텍스트 공통 */
+.illText {
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.illStrong {
+  font-size: 12.5px;
+  fill: var(--fg);
+  font-weight: 600;
+}
+
+.illLine {
+  stroke: var(--fg);
+  stroke-width: 1.3;
+  fill: none;
+}
+
+.illFaint {
+  stroke: var(--faint);
+  stroke-width: 1;
+  fill: none;
+}
+
+.illHidden {
+  stroke: var(--faint);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  fill: none;
+}
+
+.illFrame {
+  stroke: var(--fg);
+  stroke-width: 1.2;
+  fill: var(--soft);
+}
+
+.illAfter {
+  stroke: var(--after);
+  stroke-width: 1.6;
+  fill: none;
+}
+
+.illBefore {
+  stroke: var(--before);
+  stroke-width: 1.6;
+  fill: none;
+}
+
+.illBarPlain {
+  fill: var(--soft);
+  stroke: var(--fg);
+  stroke-width: 1.2;
+}
+
+.illBarBefore {
+  fill: var(--before-soft);
+  stroke: var(--before);
+  stroke-width: 1.2;
+}
+
+.illBarAfter {
+  fill: var(--after-soft);
+  stroke: var(--after);
+  stroke-width: 1.2;
+}
+
+.illDotAfter {
+  fill: var(--after);
+}
+
+.illTextBefore {
+  font-size: 12px;
+  fill: var(--before);
+  font-weight: 600;
+}
+
+.illTextAfter {
+  font-size: 12px;
+  fill: var(--after);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .chain {
+    flex-direction: column;
+    gap: 22px;
+  }
+  .chain li {
+    margin-right: 0;
+  }
+  .chain li:not(:last-child)::after {
+    right: auto;
+    left: 24px;
+    top: auto;
+    bottom: -18px;
+    width: 0;
+    height: 12px;
+    border-top: 0;
+    border-left: 1.3px solid var(--faint);
+  }
+  .chain li:not(:last-child)::before {
+    right: auto;
+    left: 20px;
+    top: auto;
+    bottom: -22px;
+    border: 4px solid transparent;
+    border-top: 6px solid var(--faint);
+    border-bottom: 0;
+    margin: 0;
+  }
+  .barRow {
+    grid-template-columns: 64px 1fr 80px;
+  }
+}

@@ -1,0 +1,104 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  transition: background-color 0.2s;
+}
+
+.bar {
+  max-width: var(--page);
+  height: var(--header);
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.name {
+  font-weight: 700;
+  text-decoration: none;
+  margin-right: auto;
+}
+
+.nav {
+  display: flex;
+  gap: 22px;
+  height: 100%;
+}
+
+.nav a {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 15px;
+  color: var(--faint);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.nav a:hover {
+  color: var(--fg);
+}
+
+.nav a[aria-current] {
+  color: var(--fg);
+  border-bottom-color: var(--fg);
+}
+
+.tools {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.theme,
+.lang {
+  background: none;
+  border: 1px solid var(--line);
+  padding: 3px 10px;
+  font: 12px var(--mono);
+  line-height: 18px;
+  text-decoration: none;
+}
+
+.theme {
+  min-width: 56px;
+}
+
+.theme:hover,
+.lang:hover {
+  border-color: var(--fg);
+}
+
+@media (max-width: 640px) {
+  .bar {
+    gap: 10px;
+    padding: 0 16px;
+  }
+  .tools {
+    gap: 6px;
+  }
+  .name {
+    display: none;
+  }
+  /* 영어 메뉴는 글자가 길어 좁은 화면에서 넘칠 수 있으므로 메뉴만 가로로 밀어 본다. */
+  .nav {
+    gap: 11px;
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav a {
+    font-size: 13px;
+  }
+  .theme {
+    min-width: 0;
+  }
+}

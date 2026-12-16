@@ -1,4 +1,4 @@
-name: Deploy portfolio to GitHub Pages
+name: Deploy site to GitHub Pages
 
 on:
   push:
@@ -15,9 +15,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: read
     steps:
       - name: Checkout source
         uses: actions/checkout@v6
@@ -25,14 +22,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Validate site
-        run: npm run check
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      # next build가 타입 검사까지 하므로, 내용 데이터가 없는 그림 이름을 가리키면 여기서 실패한다.
+      - name: Build static site
+        run: npm run build
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload website
         uses: actions/upload-pages-artifact@v4
         with:
-          path: site
+          path: out
 
   deploy:
     needs: build

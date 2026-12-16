@@ -1,0 +1,404 @@
+/* 공통 */
+.hero {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 96px 24px 0;
+}
+
+.hero h1 {
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.heroMeta {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.section {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 72px 24px;
+  border-top: 1px solid var(--line);
+}
+
+.hero + .section {
+  border-top: 0;
+  padding-top: 56px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 28px;
+}
+
+.subLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 56px 0 18px;
+}
+
+.lead {
+  font-size: 22px;
+  line-height: 1.6;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 20px;
+}
+
+.para {
+  color: var(--fg);
+  margin-bottom: 12px;
+}
+
+.para:last-child {
+  margin-bottom: 0;
+}
+
+/* 경력 */
+.jobs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.job {
+  display: grid;
+  grid-template-columns: 148px 1fr;
+  gap: 24px;
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+}
+
+.job:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.when {
+  font: 13px/1.9 var(--mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.company {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.role {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.jobSummary {
+  margin-top: 10px;
+}
+
+.careerProjects {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+  display: grid;
+  gap: 22px;
+}
+
+.cpHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+}
+
+.cpName {
+  font-weight: 650;
+}
+
+.cpPeriod {
+  font: 13px/1.9 var(--mono);
+  color: var(--muted);
+}
+
+.highlights {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.highlights li {
+  margin-top: 4px;
+}
+
+.highlights li::marker {
+  color: var(--faint);
+}
+
+.highlights strong {
+  font-weight: 600;
+}
+
+.hlDetail {
+  display: block;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.cpFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.stack {
+  font: 12.5px/1.7 var(--mono);
+  color: var(--faint);
+}
+
+.more {
+  flex: none;
+  font-size: 14px;
+}
+
+.entryGrid {
+  display: grid;
+  gap: 0;
+}
+
+.entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.entries li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.entries li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.entryMeta {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* 프로젝트 */
+.project {
+  margin-top: 64px;
+  scroll-margin-top: calc(var(--header) + 16px);
+}
+
+.project:first-of-type {
+  margin-top: 40px;
+}
+
+.projectName {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.projectMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin: 6px 0 14px;
+  font: 13px/1.8 var(--mono);
+  color: var(--muted);
+}
+
+.overview {
+  margin: 24px 0 8px;
+}
+
+.cases {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.case {
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: calc(var(--header) + 16px);
+}
+
+.caseSummary {
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 16px 0;
+  cursor: pointer;
+}
+
+.caseSummary::-webkit-details-marker {
+  display: none;
+}
+
+.caseSummary::before {
+  content: '+';
+  flex: none;
+  width: 14px;
+  font: 15px var(--mono);
+  color: var(--faint);
+}
+
+.case[open] > .caseSummary::before {
+  content: '−';
+}
+
+.caseTitle {
+  font-weight: 600;
+  margin-right: auto;
+}
+
+.caseMetric {
+  font: 14px var(--mono);
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.caseSummary:hover .caseTitle {
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-underline-offset: 4px;
+}
+
+.caseBody {
+  padding: 0 0 28px 30px;
+}
+
+.psr {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 8px 12px;
+  margin: 0;
+}
+
+/* 영어 칸 이름(Problem, Solution)은 한글보다 길어 칸을 넓힌다. */
+:lang(en) .psr {
+  grid-template-columns: 64px 1fr;
+}
+
+.psr + .psr {
+  margin-top: 8px;
+}
+
+.psr dt {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  padding-top: 2px;
+}
+
+.psr dd {
+  margin: 0;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.table thead th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.table tbody th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 기술·연락처 */
+.skills {
+  margin: 0;
+}
+
+.skillRow {
+  display: grid;
+  grid-template-columns: 148px 1fr;
+  gap: 24px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.skillRow:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.skillRow dt {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.skillRow dd {
+  margin: 0;
+}
+
+.footer {
+  margin-top: 96px;
+  font: 12px var(--mono);
+  color: var(--faint);
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding: 64px 16px 0;
+  }
+  .hero h1 {
+    font-size: 34px;
+  }
+  .section {
+    padding: 56px 16px;
+  }
+  .lead {
+    font-size: 19px;
+  }
+  .job,
+  .skillRow {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .caseBody {
+    padding-left: 0;
+  }
+  .caseSummary {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .caseMetric {
+    width: 100%;
+    text-align: left;
+    padding-left: 26px;
+  }
+}
