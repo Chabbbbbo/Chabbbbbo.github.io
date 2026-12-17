@@ -8,15 +8,17 @@ type P = { lang: Lang };
 
 const ko = {
   overview: {
-    label: '데이터 소스를 등록하면 S3를 스캔해 파일 메타데이터를 저장하고, Airflow가 데이터셋을 지식 그래프에 적재해 검색에 씀',
+    label: '사용자가 데이터 소스를 등록하면 S3 객체 메타데이터를 MySQL에 색인하고 Airflow가 데이터셋을 Neo4j에 적재하며, 사용자는 그래프·벡터 검색으로 이미지를 찾음',
+    caption: '사용자가 데이터 소스를 등록하면 S3 객체 목록을 조회해 메타데이터를 MySQL에 색인하고, Airflow가 데이터셋을 Neo4j에 적재. 사용자는 그래프·벡터 검색으로 이미지를 찾음',
     user: '사용자',
-    register: '데이터 소스 등록',
     api: '데이터 소스 관리 API',
-    meta: '파일 메타데이터',
+    meta: 'S3 객체 메타데이터',
+    search: '그래프·벡터 검색',
     graph: '지식 그래프',
-    download: '서명 URL 다운로드',
-    search: '하이브리드 검색',
-    scan: '버킷 스캔',
+    register: '데이터 소스 등록',
+    query: '자연어 검색',
+    list: '객체 목록 조회',
+    index: '객체 색인',
     load: 'Airflow 적재',
   },
   hybrid: {
@@ -26,17 +28,17 @@ const ko = {
     vector: '벡터 검색',
     similar: '비슷한 속성',
     graph: '그래프 탐색',
-    path: '속성 → 주석 → 샘플 → 파일',
+    path: '속성 → 라벨 → 샘플 → 파일',
     merge: '필터 조합·교집합·중복 제거',
     images: '이미지 목록',
     caption: '벡터 검색은 비슷한 것을, 그래프 탐색은 이어진 것을 찾음. 설명문이 없는 이미지도 관계를 따라 닿음.',
   },
   graph: {
-    label: '장면, 샘플, 센서 파일, 객체 주석, 인스턴스, 카테고리, 속성 노드와 관계',
+    label: '장면, 샘플, 센서 파일, 라벨, 인스턴스, 카테고리, 속성 노드와 관계',
     scene: '장면',
     sample: '샘플',
     file: '센서 파일',
-    annotation: '객체 주석',
+    annotation: '라벨',
     instance: '인스턴스',
     category: '카테고리',
     attribute: '속성',
@@ -68,15 +70,17 @@ const ko = {
 
 const en: typeof ko = {
   overview: {
-    label: 'Registering a data source scans S3 and stores file metadata, and Airflow loads the dataset into a knowledge graph used for search',
+    label: 'When a user registers a data source, S3 object metadata is indexed in MySQL and Airflow loads the dataset into Neo4j; users find images with graph and vector search',
+    caption: 'Registering a data source lists the S3 objects and indexes their metadata in MySQL, and Airflow loads the dataset into Neo4j. Users find images with graph and vector search.',
     user: 'User',
-    register: 'registers a source',
     api: 'Data source API',
-    meta: 'File metadata',
+    meta: 'S3 object metadata',
+    search: 'Graph · vector search',
     graph: 'Knowledge graph',
-    download: 'Presigned download',
-    search: 'Hybrid search',
-    scan: 'scan bucket',
+    register: 'register source',
+    query: 'search',
+    list: 'list objects',
+    index: 'index objects',
     load: 'Airflow load',
   },
   hybrid: {
@@ -86,17 +90,17 @@ const en: typeof ko = {
     vector: 'Vector search',
     similar: 'similar attributes',
     graph: 'Graph traversal',
-    path: 'attribute → annotation → sample → file',
+    path: 'attribute → label → sample → file',
     merge: 'Combine filters, intersect, dedupe',
     images: 'Image list',
     caption: 'Vector search finds what is similar; graph traversal finds what is connected. Images with no description are reached through relations.',
   },
   graph: {
-    label: 'Scene, sample, sensor file, annotation, instance, category, and attribute nodes and their relations',
+    label: 'Scene, sample, sensor file, label, instance, category, and attribute nodes and their relations',
     scene: 'Scene',
     sample: 'Sample',
     file: 'Sensor file',
-    annotation: 'Annotation',
+    annotation: 'Label',
     instance: 'Instance',
     category: 'Category',
     attribute: 'Attribute',
@@ -133,24 +137,24 @@ export function CatalogOverview({ lang }: P) {
   return (
     <Diagram
       label={t.label}
-      width={600}
-      height={300}
+      caption={t.caption}
+      width={640}
+      height={310}
       nodes={[
-        { id: 'user', x: 10, y: 24, w: 130, h: 52, label: t.user, sub: t.register, kind: 'actor' },
-        { id: 'api', x: 200, y: 24, w: 170, h: 52, label: t.api, sub: 'NestJS' },
-        { id: 's3', x: 470, y: 18, w: 110, h: 60, label: 'S3', kind: 'store' },
-        { id: 'meta', x: 200, y: 134, w: 170, h: 60, label: t.meta, sub: 'MySQL', kind: 'store' },
-        { id: 'graph', x: 450, y: 134, w: 130, h: 60, label: t.graph, sub: 'Neo4j', kind: 'store' },
-        { id: 'dl', x: 200, y: 240, w: 170, h: 44, label: t.download },
-        { id: 'search', x: 450, y: 240, w: 130, h: 44, label: t.search },
+        { id: 'user', x: 10, y: 139, w: 100, h: 52, label: t.user, kind: 'actor' },
+        { id: 'api', x: 215, y: 20, w: 155, h: 52, label: t.api, sub: 'NestJS' },
+        { id: 'meta', x: 215, y: 133, w: 155, h: 64, label: t.meta, sub: 'MySQL', kind: 'store' },
+        { id: 'search', x: 215, y: 250, w: 155, h: 52, label: t.search },
+        { id: 's3', x: 495, y: 14, w: 140, h: 64, label: 'S3', kind: 'store' },
+        { id: 'graph', x: 495, y: 244, w: 140, h: 64, label: t.graph, sub: 'Neo4j', kind: 'store' },
       ]}
       edges={[
-        { from: 'user', to: 'api' },
-        { from: 'api', to: 's3', label: t.scan },
-        { from: 'api', to: 'meta' },
+        { from: 'user', to: 'api', label: t.register },
+        { from: 'user', to: 'search', label: t.query },
+        { from: 'api', to: 's3', label: t.list },
+        { from: 'api', to: 'meta', label: t.index },
         { from: 's3', to: 'graph', label: t.load },
-        { from: 'graph', to: 'search' },
-        { from: 'meta', to: 'dl' },
+        { from: 'search', to: 'graph' },
       ]}
     />
   );

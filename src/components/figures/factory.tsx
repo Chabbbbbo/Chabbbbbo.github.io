@@ -9,19 +9,21 @@ type P = { lang: Lang };
 
 const ko = {
   overview: {
-    label: '수집 경로 등록이 Airflow를 거쳐 설정 수정과 재배포로 이어지고, Zenoh 수집 컨테이너가 현장 데이터를 S3와 InfluxDB에 저장',
+    label: '수집 경로 등록 이벤트를 받은 Airflow가 S3 수집 설정을 바꾸고 GitHub Actions로 ECS를 재배포하며, ECS Fargate의 Zenoh 수집 컨테이너가 시작 시 설정을 읽어 현장 데이터를 S3와 InfluxDB에 저장',
+    caption: 'Airflow가 수집 경로 등록 이벤트를 받아 S3 수집 설정을 변경하고 GitHub Actions로 ECS를 재배포. ECS Fargate에서 실행되는 Zenoh 수집 컨테이너가 시작 시 설정을 읽어 현장 데이터를 S3와 InfluxDB에 저장',
     user: '사용자',
     register: '수집 경로 등록',
     platform: '플랫폼 서버',
-    events: '이벤트 기록',
-    airflow: '설정 수정·재배포',
+    events: '등록 이벤트',
+    airflow: '설정 변경·재배포',
     config: '수집 설정',
-    redeploy: 'ECS Fargate 재배포',
     collector: 'Zenoh 수집\n컨테이너',
     field: '현장 장비',
     fieldSub: '이미지·센서',
-    pull: '시작할 때 설정 받기',
-    publish: '발행',
+    edit: '설정 변경',
+    request: '재배포 요청',
+    redeploy: 'ECS 재배포',
+    pull: '시작 시 설정 읽기',
   },
   connector: {
     beforeLabel: '메시지 주제마다 같은 수집·저장 코드가 따로 있음',
@@ -57,31 +59,25 @@ const ko = {
     check: '요청 이후 만든 배포가 완료됐나?',
     running: '"실행 중" 보고',
   },
-  deploy: {
-    build: '이미지 빌드',
-    upload: 'ECR 업로드',
-    swap: '실행 설정의 이미지 교체',
-    deploy: 'ECS 배포',
-    wait: '안정화 대기',
-    caption: 'GitHub Actions 한 번의 실행.',
-  },
 };
 
 const en: typeof ko = {
   overview: {
-    label: 'Registering a collection path goes through Airflow to a config change and redeploy, and the Zenoh collector stores field data in S3 and InfluxDB',
+    label: 'On a path registration event, Airflow updates the collection config in S3 and redeploys ECS through GitHub Actions; the Zenoh collector on ECS Fargate reads the config at startup and stores field data in S3 and InfluxDB',
+    caption: 'Airflow receives the path registration event, updates the collection config in S3, and redeploys ECS through GitHub Actions. The Zenoh collector running on ECS Fargate reads the config at startup and stores field data in S3 and InfluxDB.',
     user: 'User',
     register: 'registers a path',
     platform: 'Platform server',
-    events: 'records events',
+    events: 'path events',
     airflow: 'config · redeploy',
     config: 'config',
-    redeploy: 'ECS Fargate redeploy',
     collector: 'Zenoh\ncollector',
     field: 'Field devices',
-    fieldSub: 'images · sensors',
-    pull: 'pull config at startup',
-    publish: 'publish',
+    fieldSub: 'image · sensor',
+    edit: 'update',
+    request: 'request redeploy',
+    redeploy: 'ECS redeploy',
+    pull: 'read at startup',
   },
   connector: {
     beforeLabel: 'Each message topic has its own copy of the same collect-and-store code',
@@ -117,14 +113,6 @@ const en: typeof ko = {
     check: 'Is the deploy made after the request done?',
     running: 'Report "running"',
   },
-  deploy: {
-    build: 'Build image',
-    upload: 'Push to ECR',
-    swap: 'Swap image in task definition',
-    deploy: 'Deploy to ECS',
-    wait: 'Wait until stable',
-    caption: 'One GitHub Actions run.',
-  },
 };
 
 const T: Record<Lang, typeof ko> = { ko, en };
@@ -134,27 +122,29 @@ export function FactoryOverview({ lang }: P) {
   return (
     <Diagram
       label={t.label}
-      width={660}
-      height={340}
+      caption={t.caption}
+      width={680}
+      height={330}
+      groups={[{ id: 'ecs', x: 290, y: 212, w: 220, h: 108, label: 'ECS Fargate' }]}
       nodes={[
-        { id: 'user', x: 10, y: 24, w: 130, h: 52, label: t.user, sub: t.register, kind: 'actor' },
-        { id: 'pf', x: 186, y: 24, w: 130, h: 52, label: t.platform, sub: t.events },
-        { id: 'af', x: 362, y: 24, w: 130, h: 52, label: 'Airflow', sub: t.airflow },
-        { id: 'cfg', x: 540, y: 18, w: 110, h: 64, label: 'S3', sub: t.config, kind: 'store' },
-        { id: 'ecs', x: 300, y: 140, w: 140, h: 44, label: t.redeploy },
-        { id: 'zn', x: 300, y: 250, w: 140, h: 52, label: t.collector },
-        { id: 'field', x: 10, y: 250, w: 130, h: 52, label: t.field, sub: t.fieldSub, kind: 'actor' },
-        { id: 'data', x: 540, y: 206, w: 110, h: 50, label: 'S3', kind: 'store' },
-        { id: 'flux', x: 540, y: 278, w: 110, h: 50, label: 'InfluxDB', kind: 'store' },
+        { id: 'user', x: 10, y: 24, w: 120, h: 52, label: t.user, sub: t.register, kind: 'actor' },
+        { id: 'pf', x: 170, y: 24, w: 130, h: 52, label: t.platform, sub: t.events },
+        { id: 'af', x: 340, y: 24, w: 130, h: 52, label: 'Airflow', sub: t.airflow },
+        { id: 'cfg', x: 550, y: 18, w: 120, h: 64, label: 'S3', sub: t.config, kind: 'store' },
+        { id: 'gha', x: 340, y: 124, w: 130, h: 40, label: 'GitHub Actions' },
+        { id: 'zn', x: 325, y: 248, w: 150, h: 52, label: t.collector },
+        { id: 'field', x: 10, y: 248, w: 120, h: 52, label: t.field, sub: t.fieldSub, kind: 'actor' },
+        { id: 'data', x: 560, y: 212, w: 110, h: 46, label: 'S3', kind: 'store' },
+        { id: 'flux', x: 560, y: 274, w: 110, h: 46, label: 'InfluxDB', kind: 'store' },
       ]}
       edges={[
         { from: 'user', to: 'pf' },
         { from: 'pf', to: 'af' },
-        { from: 'af', to: 'cfg' },
-        { from: 'af', to: 'ecs' },
-        { from: 'ecs', to: 'zn' },
-        { from: 'cfg', to: 'zn', label: t.pull, dashed: true, labelAt: 0.42 },
-        { from: 'field', to: 'zn', label: t.publish },
+        { from: 'af', to: 'cfg', label: t.edit },
+        { from: 'af', to: 'gha', label: t.request },
+        { from: 'gha', to: 'ecs', label: t.redeploy },
+        { from: 'cfg', to: 'zn', label: t.pull, dashed: true, labelAt: 0.4 },
+        { from: 'field', to: 'zn', label: 'pub/sub' },
         { from: 'zn', to: 'data' },
         { from: 'zn', to: 'flux' },
       ]}
@@ -257,16 +247,6 @@ export function Workflow({ lang }: P) {
         { kind: 'loop', text: t.loop, steps: [{ from: 'af', to: 'ecs', text: t.check }] },
         { kind: 'msg', from: 'af', to: 'pf', text: t.running, tone: 'after' },
       ]}
-    />
-  );
-}
-
-export function Deploy({ lang }: P) {
-  const t = T[lang].deploy;
-  return (
-    <Chain
-      steps={[{ label: t.build }, { label: t.upload }, { label: t.swap }, { label: t.deploy }, { label: t.wait, tone: 'after' }]}
-      caption={t.caption}
     />
   );
 }

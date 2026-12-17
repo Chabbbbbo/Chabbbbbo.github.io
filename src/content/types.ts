@@ -28,7 +28,6 @@ export type Job = {
   company: string;
   role: string;
   period: string;
-  summary?: string;
   projects: CareerProject[];
 };
 
@@ -50,6 +49,7 @@ export type Project = {
   id: string;
   name: string;
   period: string;
+  role: string;
   stack: string[];
   summary: string;
   overview?: FigureId;
@@ -72,10 +72,9 @@ export type Ui = {
   themeToLight: string;
   /** 다른 언어 페이지로 가는 링크 */
   otherLang: { text: string; href: string; label: string };
-  sideProjects: string;
   education: string;
-  recognitions: string;
-  certificates: string;
+  awards: string;
+  languages: string;
   seeCases: string;
   projectsIntro: string;
   problem: string;
@@ -88,10 +87,10 @@ export type Content = {
   ui: Ui;
   profile: Profile;
   jobs: Job[];
-  sideProjects: Job[];
   education: Entry[];
-  recognitions: Entry[];
-  certificates: Entry[];
+  /** 수상과 자격을 한 목록으로 보여 준다. */
+  awards: Entry[];
+  languages: Entry[];
   projects: Project[];
   skills: SkillGroup[];
 };

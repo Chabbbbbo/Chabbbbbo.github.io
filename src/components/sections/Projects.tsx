@@ -14,6 +14,7 @@ export function Projects({ c, lang }: { c: Content; lang: Lang }) {
             <h3 className={s.projectName}>{project.name}</h3>
             <p className={s.projectMeta}>
               <span>{project.period}</span>
+              <span>{project.role}</span>
               <span>{project.stack.join(' · ')}</span>
             </p>
             <p className={s.para}>{project.summary}</p>

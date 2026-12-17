@@ -1,183 +1,86 @@
 import type { Project } from '../types';
 
-/** Same order and same ids as the Korean page, so links and figures line up. */
+/** Same order as the work history. The page shows them in this order. */
 export const projects: Project[] = [
   {
     id: 'ota',
-    name: 'Edge device remote update system (backend)',
-    period: '2026.07 – Present',
-    stack: ['Rust', 'axum', 'PostgreSQL', 'SQLite'],
+    name: 'Edge device remote update system (OTA) backend',
+    period: '2026.07 – 2026.12',
+    role: 'Software Engineer',
+    stack: ['Rust', 'PostgreSQL', 'SQLite'],
     summary:
-      'A software delivery system where field devices poll the server and pick up update commands. I worked on the DB-backed command queue, status history, and device list queries.',
+      'A software deployment system in which field devices poll the server periodically and pick up update commands (owned the whole service)',
     overview: 'ota-overview',
     cases: [
       {
         id: 'ota-trips',
-        title: 'Fewer DB round trips per poll',
-        metric: '9 → 2',
-        problem: 'Every device polls, so the number of DB round trips per poll is the server load. Even with nothing to do, a poll made 9 trips.',
+        title: 'Device polling query optimization',
+        metric: 'PostgreSQL round trips 9 → 2-3',
+        problem:
+          'Polling requests grow with the number of devices, so the DB round trips per poll translate directly into server load (9 round trips even when there was no update)',
         solution:
-          'Cut them step by step. The key was the last step. The rule "expire first, then claim" lived in the order of statements. I moved it into the WHERE conditions so the rows to expire and the rows to claim never overlap. Once order no longer mattered, the statements could be merged and the transaction dropped.',
-        result: '2 trips when there is nothing to do, 3 when a command is delivered. Measured from PostgreSQL statement logs.',
+          'Reduced the round trips step by step. SQL statements had been run separately to keep the order "clean up expired commands → claim new commands"; the order condition was moved into the WHERE clause so the statements work regardless of execution order. On that basis, command delivery and history logging were merged into a single SQL statement using data-modifying CTEs, and the explicit transaction for polling was removed',
+        result:
+          'Reduced to 2 round trips with no command to deliver and 3 with one (measured from PostgreSQL statement logs), lowering DB load and improving response time',
         figure: 'round-trips',
       },
       {
         id: 'ota-deadlock',
-        title: 'Removing a deadlock',
-        metric: 'No circular wait',
-        problem: 'Claiming a command and reporting status locked two tables in opposite order. When both arrived at once, each waited for the lock the other held.',
+        title: 'Deadlock removal',
+        metric: 'Circular wait removed',
+        problem:
+          'Command delivery and status reporting acquired locks on two tables in opposite orders, so concurrent requests waited on each other’s locks in a cycle',
         solution:
-          'Instead of a rule like "always lock in this order," I changed the structure so status reports never lock the device table. This worked because device liveness is now computed at query time instead of being stored in the table.',
+          'Instead of adding a lock-ordering rule, removed the device-table lock from the status report path (device liveness is no longer stored in the table but computed at query time)',
         result:
-          'There is no resource left to wait on in a cycle. Added a test that runs both requests on the same device at once. Any remaining deadlock, serialization failure, or DB busy error returns 503 with a 5-second retry hint.',
+          'Circular wait removed. Verified with a test that runs two requests on the same device concurrently; any remaining deadlock, serialization failure, or DB busy is answered with 503 and a retry hint (5 seconds)',
         figure: 'deadlock',
       },
       {
-        id: 'ota-lease',
-        title: 'DB-backed job queue',
-        metric: 'No reclaim mid-download, resume',
-        problem: 'A command not finished within its lease is reclaimed, so commands were reclaimed while a large bundle was still downloading.',
-        solution: 'Progress reports now act as heartbeats that extend the lease. Endless holding is capped at 10 retries and 4 hours of work, and hitting a cap records a reason code.',
-        result: 'A command that is downloading is not reclaimed. A broken download resumes from where it stopped with HTTP Range. The queue delivers each command at least once.',
-        figure: 'lease',
-      },
-      {
         id: 'ota-bloat',
-        title: 'Keeping table bloat down',
-        metric: 'Dead rows 20K → 0',
-        problem: 'Every poll updated the last-seen time. PostgreSQL does not remove old row versions right away, so dead rows piled up.',
-        solution: 'Skip the update if the device polled within 30 seconds. Finished commands, which queries never look for, are left out of the index (partial index).',
-        result: 'Losing 30 seconds of precision on last-seen time is fine because offline detection works in minutes.',
-        figure: 'bloat',
-      },
-      {
-        id: 'ota-regression',
-        title: 'Blocking a slowdown before deploy',
-        metric: '8.7 s → 12 ms',
-        problem: 'Separating liveness from delivery state meant changing the query condition, which made the existing partial index unusable.',
-        solution: 'Measured first with reproduction data (200K command rows, 1,000 devices). Found an 8.7 s full scan and shipped a dedicated index in the same change.',
-        result: 'Deployed at 12 ms. The 8.7 s version never shipped. Prevented, not fixed.',
-        figure: 'regression',
-      },
-      {
-        id: 'ota-dual-db',
-        title: 'Supporting both PostgreSQL and SQLite',
-        metric: '12 dialect branches',
-        problem: 'Even a small site with a single PC had to run a PostgreSQL server.',
-        solution: 'Aligned on common SQL first and branched only the 12 queries where dialects differ. The connection URL picks the database.',
-        result: 'One storage layer supports both databases. DB integration tests run on both, and a schema test compares their columns.',
-      },
-      {
-        id: 'ota-reuse',
-        title: 'Sending only changed files',
-        metric: '33 bytes sent',
-        problem: 'Changing one config file meant downloading the whole package again.',
-        solution: 'Files already on the device are reused in the new deployment after their content hash is checked.',
-        result: 'In a test on a real device, 3 of 4 files were reused and only the changed 33-byte config file was sent.',
-        figure: 'file-reuse',
-      },
-    ],
-  },
-  {
-    id: 'catalog',
-    name: 'Autonomous driving data catalog and natural-language image search',
-    period: '2024.01 – 2025.09',
-    stack: ['Python', 'TypeScript', 'NestJS', 'MySQL', 'Neo4j', 'Airflow', 'AWS S3', 'LangChain'],
-    summary: 'A platform for finding where data lives and how it connects. I worked on data source indexing, knowledge graph modeling and loading, and search.',
-    overview: 'catalog-overview',
-    cases: [
-      {
-        id: 'catalog-hybrid',
-        title: 'Knowledge graph + vector hybrid search',
-        metric: '30% better accuracy',
-        problem: 'Dataset information was spread across many files, so you could not search with a sentence like "a scene with a bicycle and a pedestrian."',
-        solution:
-          'Turned attributes into descriptions and embedded them. Vector search finds what is similar; graph traversal finds what is connected. After finding similar attributes, following relations reaches images that have no description.',
-        result: '30% better search accuracy on a pre-sampled dataset. Registered patent (KR 10-2649675, co-inventor) and a poster at the KICS Summer Conference 2025.',
-        figure: 'hybrid',
-      },
-      {
-        id: 'catalog-graph',
-        title: 'Modeling and loading a large graph',
-        metric: '2.63M sensor files · 1.17M annotations',
-        problem: 'Scenes, samples, sensor files, and annotations were split across many JSON files, and inserting one row at a time could not handle the full dataset.',
-        solution: 'Built relations from the source IDs. Created ID indexes first, then loaded referenced nodes first in batches of 1,000.',
-        result: 'The whole public driving dataset is connected in one graph.',
-        figure: 'graph-model',
-      },
-      {
-        id: 'catalog-labels',
-        title: 'One label format across datasets',
-        metric: '1.17M detections · 1.06M outlines',
-        problem: 'Each dataset labeled objects differently (3D boxes, 2D boxes, lane points), so they could not be stored or searched the same way.',
-        solution:
-          '3D boxes are projected onto the image with the camera intrinsics and turned into outlines; boxes off-screen or hidden are dropped. 2D boxes and lane points are converted to the same format, and image coordinates are normalized to 0 ~ 1 by image size.',
-        result: 'Datasets with different formats connect to the same detection and outline nodes in the graph and are searched together.',
-        figure: 'labels',
-      },
-      {
-        id: 'catalog-s3',
-        title: 'Indexing S3 data source metadata',
-        metric: 'File-level IDs',
+        title: 'Less write load and smaller indexes',
+        metric: 'Dead tuples 20K → 0',
         problem:
-          'The whole file list of a bucket was stored as one string in one DB column, so a single file could not be referenced. S3 listing stopped at 1,000 items, and one failure stopped the whole scan.',
-        solution: 'Switched to a table with one row per file. Read to the end with continuation tokens, log failures and keep going. Downloads use 10-minute presigned URLs.',
-        result: 'Search results and downloads use the same file ID. The server no longer relays files.',
-        table: {
-          head: ['', 'Before', 'After'],
-          rows: [
-            ['Storage unit', 'One string per data source', 'One row per file'],
-            ['After 1,000 items', 'Not read', 'Read to the end with tokens'],
-            ['One failure', 'Whole range stops', 'Logged, scan continues'],
-            ['Download', 'AWS access key in response', '10-min presigned URL, no key'],
-          ],
-        },
+          'Every poll updated the device’s last-seen time, and since PostgreSQL does not remove old row versions immediately, dead tuples accumulated',
+        solution:
+          'Skipped the last-seen update for devices that polled again within 30 seconds, and applied a partial index that excludes completed commands, which polling never looks up',
+        result:
+          'Dead tuples 20K → 0, table size 1,240 kB → 64 kB, index size 1,880 kB → 16 kB (dead tuples and table: reproduction test with 1,000 devices polling for 100 seconds; index: 200K completed and 50 pending commands). Losing 30 seconds of last-seen precision is acceptable because disconnection is judged in minutes',
+        figure: 'bloat',
       },
     ],
   },
   {
     id: 'sensor',
     name: 'Sensor data collection system for H*’s overseas sites',
-    period: '2025.03 – 2025.06, maintained since',
-    stack: ['Python', 'FastAPI', 'MySQL', 'MSSQL', 'AWS Lambda', 'EventBridge', 'Grafana'],
-    summary: 'A server that receives readings from 7 kinds of weather sensors sent every minute by field stations. I built it alone, from design through deployment and maintenance.',
+    period: '2025.03 – 2025.06',
+    role: 'Data Engineer',
+    stack: ['Python', 'FastAPI', 'MySQL', 'MSSQL', 'AWS Lambda'],
+    summary:
+      'A server that stores weather sensor readings sent by field weather stations, together with local forecasts received through an API (owned the whole service)',
     overview: 'sensor-overview',
     cases: [
       {
         id: 'sensor-resend',
         title: 'Re-collecting missing data',
-        metric: 'Missing minutes, last 3 days',
-        problem: 'When the network dropped, readings for that time were lost, and there was no way to know what was missing.',
-        solution: 'Record the receive status for each timestamp separately from the value. When a station asks, the server lists the minutes from the last 3 days with no record, and the station resends only those. Saved with upsert.',
-        result: 'Only missing minutes from the last 3 days are received again, and the same value arriving twice creates no duplicate.',
+        metric: 'Last 3 days of gaps re-collected',
+        problem:
+          'When the network dropped, the 1-minute readings for that period were lost, and there was no way to tell which minutes were missing',
+        solution:
+          'Recorded the receive status of each measurement time separately from the readings. When a station asks, the server finds the minutes with no record in the last 3 days, and the station resends only those minutes (stored by overwrite)',
+        result: 'Only the missing minutes are re-collected. Receiving the same data again creates no duplicates',
         figure: 'resend',
       },
       {
-        id: 'sensor-na',
-        title: 'Telling "0" from "not collected"',
-        metric: 'N/A shown, one time zone',
-        problem: 'Minutes with no data were missing from the dashboard table, so "no rain" and "not measured" looked the same. Local time was treated as UTC, off by 8 hours.',
-        solution: 'The query builds the list of minutes first and joins readings onto it. Station time is read in the local time zone and stored as UTC.',
-        figure: 'na-table',
-      },
-      {
         id: 'sensor-latency',
-        title: 'Response delay fix and load testing',
-        metric: 'Instant response, emulator test',
+        title: 'DB writes off the response path',
+        metric: 'Immediate response, load test',
         problem:
-          'The server answered only after saving to two databases. When many stations sent at the same time and the DB slowed down, the response took longer than the station would wait. The station treated it as a failure and sent the same data again, which added even more load.',
+          'The server answered stations only after writing to two databases. When many stations sent at once and the databases slowed down, responses exceeded the stations’ wait limit; the stations treated this as failure and resent the same data, adding even more load',
         solution:
-          'Answer right after auth and format checks; save in the background. If saving fails, the receive record rolls back too, so those minutes are re-collected. Built an emulator with Lambda and EventBridge where many virtual stations send at once, to test the burst.',
-        result: 'Responses go out right away regardless of DB speed. Data that failed to save comes back through re-collection.',
+          'Respond right after validating the request and write to the databases in the background. If a write fails, the receive record is rolled back too, so the data becomes a target for re-collection. Load-tested by reproducing concurrent sends from many virtual stations with AWS Lambda and Amazon EventBridge',
+        result: 'Immediate responses regardless of DB speed. Data that failed to save is recovered through re-collection',
         figure: 'latency',
-      },
-      {
-        id: 'sensor-weather',
-        title: 'Handling weather API failures',
-        metric: 'Timeout, 3 retries',
-        problem: 'A blocking call with no timeout ran inside an async scheduler, so a slow forecast API could stall the whole collection server.',
-        solution: 'Switched to an async call with a 120-second timeout, and added 3 retries on the Lambda side at 2 s → 4 s → 8 s.',
-        result: 'The sensor collection API keeps working while it waits for the forecast.',
       },
     ],
   },
@@ -185,46 +88,109 @@ export const projects: Project[] = [
     id: 'factory',
     name: 'Smart Factory real-time data ingestion pipeline',
     period: '2024.07 – 2024.10',
-    stack: ['Python', 'Zenoh', 'AWS S3', 'InfluxDB', 'Airflow(MWAA)', 'ECS Fargate', 'ECR', 'GitHub Actions'],
+    role: 'Data Engineer',
+    stack: ['Python', 'Airflow', 'Zenoh', 'AWS', 'GitHub Actions'],
     summary:
-      'A real-time pipeline that stores field images and sensor data in S3 and InfluxDB. I worked on the collection and storage logic, the Airflow workflow from registering a collection path to starting the service, the Zenoh collector container, and deployment.',
+      'A real-time ingestion pipeline that receives image and sensor data from a Smart Factory floor and stores it in S3 and InfluxDB (owned the collection and storage logic, the Airflow workflow from path registration to starting the collector, the Zenoh collector container, and deployment)',
     overview: 'factory-overview',
     cases: [
       {
         id: 'factory-connector',
-        title: 'Real-time pipeline and a shared connector',
-        metric: 'New devices by config',
-        problem: 'Images and sensor data from field devices had to be received and stored in real time. The same collect-and-store logic was repeated for every message topic, so code grew with every device.',
-        solution: 'Built a pipeline that receives data over Pub/Sub and stores it in S3 and InfluxDB, and turned the repeated logic into one shared connector. What differs per device moved into config.',
-        result: 'Field data lands in S3 and InfluxDB as it arrives. New devices are added by changing config, not code.',
+        title: 'Pub/sub-based ingestion',
+        metric: 'New devices added by config only',
+        problem:
+          'Image and sensor data from the floor had to be collected and kept in real time, but the same collection and storage logic was repeated for every topic, so code grew with each new device',
+        solution:
+          'Built a pipeline that receives data through publish/subscribe and stores it in Amazon S3 and InfluxDB. Modularized the repeated collection and storage logic into a shared connector and moved per-device differences into configuration',
+        result: 'Received data is written to S3 and InfluxDB immediately. New devices are added by changing configuration, with no code change',
         figure: 'connector',
       },
       {
         id: 'factory-config',
-        title: 'How collection config is applied',
-        metric: 'No image rebuild',
-        problem: 'Collection config was baked into the image at build time, so every new collection path meant rebuilding and redeploying the image.',
-        solution: 'Separated config that changes often from the program that rarely changes. The container pulls its config from S3 at startup, and the workflow only edits config and redeploys.',
-        result: 'Registering a path triggers a redeploy, not a rebuild.',
+        title: 'Collection config separated from the image',
+        metric: 'No more image rebuilds',
+        problem:
+          'The collection config was baked in at image build time, so every new collection path required rebuilding and redeploying the container image',
+        solution:
+          'Separated the frequently changing config from the program. The container reads the collection config from S3 when it starts on ECS Fargate, and Airflow handles config changes and redeployment',
+        result: 'Registering a path triggers only a redeploy, with no image rebuild',
         figure: 'config',
       },
       {
         id: 'factory-workflow',
-        title: 'Event-driven collection workflow',
-        metric: 'Register → start → report',
-        problem: 'After a user registered a collection path, someone still had to prepare storage, apply config, and restart the service by hand.',
-        solution: 'Split it into a dispatch workflow that reads events and picks the job type, and one workflow per job type. "Redeploy requested" and "redeploy finished" are tracked separately.',
-        result: 'A new job type only needs a new job workflow. "Running" is reported only after the deploy is confirmed.',
+        title: 'Event-driven ingestion workflow',
+        metric: 'Register → start → report status',
+        problem: 'After a collection path was registered, preparing storage, applying the config, and restarting the service were done by hand',
+        solution:
+          'Split the work into a branching workflow that receives path registration events and decides the job type, and one workflow per job type. Connected ECS redeployment through GitHub Actions and status reporting in Airflow, and kept "redeploy requested" separate from "redeploy finished"',
+        result:
+          'A new job type only needs a new job workflow. The status is reported as "running" only after the deployment is confirmed complete',
         figure: 'workflow',
       },
+    ],
+  },
+  {
+    id: 'catalog',
+    name: 'Autonomous driving data catalog and natural-language image search',
+    period: '2024.01 – 2025.09',
+    role: 'Data Engineer',
+    stack: ['Python', 'NestJS', 'MySQL', 'Neo4j', 'Airflow', 'AWS'],
+    summary:
+      'A platform for finding images in natural language and visualizing where data lives and how it relates (owned data source indexing, knowledge graph modeling and loading, and search)',
+    overview: 'catalog-overview',
+    cases: [
       {
-        id: 'factory-deploy',
-        title: 'Deploy automation and setup for managed Airflow',
-        metric: 'Build → ECS in one run',
-        problem: 'Container deploys were split into many steps from image build to ECS rollout, and Airflow was installed and run directly on a server.',
-        solution: 'One GitHub Actions run chains the steps below. Set up package installation for managed Airflow (MWAA), an S3-based code deploy path, and where secrets live (Secrets Manager).',
-        result: 'Deploys finish in a single run. The setup for moving to the managed environment and the local test steps are documented.',
-        figure: 'deploy',
+        id: 'catalog-hybrid',
+        title: 'Knowledge graph + vector search',
+        metric: 'Search accuracy up 30%',
+        problem:
+          'Dataset information was spread across many files, so it could not be searched with a natural-language sentence such as "scenes with a bicycle and a pedestrian"',
+        solution:
+          'Used embeddings of attribute text and images, and traversed graph relations from the similar attributes found by vector search, reaching even images with no description (vector search handles similarity, graph traversal handles connections). Standardized the logic for combining filters, intersecting, and deduplicating',
+        result:
+          'Search accuracy improved 30% on a sampled evaluation set. Registered patent (KR 10-2649675, co-inventor); poster at the KICS Summer Conference 2025',
+        figure: 'hybrid',
+      },
+      {
+        id: 'catalog-graph',
+        title: 'Large-scale graph modeling and loading',
+        metric: '2.63M sensor files · 1.17M labels',
+        problem:
+          'Scene, sample, sensor file, and label information was split across many JSON files, and loading one record at a time could not handle the full dataset',
+        solution:
+          'Linked 2.63M sensor files and 1.17M labels by their original IDs. Created ID indexes first and loaded in batches of 1,000, starting from the nodes that others reference',
+        result: 'The entire public driving dataset connected into one graph',
+        figure: 'graph-model',
+      },
+      {
+        id: 'catalog-labels',
+        title: 'One label format across datasets',
+        metric: '3M labels from another dataset converted',
+        problem: 'Each dataset used a different label format (3D boxes, 2D boxes, lane coordinates), so they could not be stored or searched the same way',
+        solution:
+          'Projected 3D boxes onto the image with the camera intrinsics and turned them into outlines, dropping boxes that were off-screen or occluded. Brought 2D boxes and lane coordinates into the same format, and normalized image coordinates to 0–1 by image size',
+        result:
+          'Converted 3M labels from a separate dataset into the same format. Datasets with different formats are linked to the same detection (1.17M) and outline (1.06M) nodes in the graph and searched together',
+        figure: 'labels',
+      },
+      {
+        id: 'catalog-s3',
+        title: 'S3 object metadata index',
+        metric: 'Each object identifiable',
+        problem:
+          'The whole file list was stored as a string in a single DB column, so individual files could not be referenced. S3 object listing stopped at 1,000 items, and a single error stopped the whole collection',
+        solution:
+          'Switched to a table with one row per object. Applied pagination to S3 object listing and per-object error handling so failures are logged and collection continues. Removed the AWS access key from API responses and served downloads through presigned URLs valid for 10 minutes',
+        result: 'Search and download use the same ID. Files download directly from S3 without passing through the server',
+        table: {
+          head: ['', 'Before', 'After'],
+          rows: [
+            ['Storage unit', 'One DB column per data source', 'One row per object'],
+            ['After 1,000 items', 'Missed', 'Full listing with pagination'],
+            ['One failure', 'Whole range stops', 'Logged, collection continues'],
+            ['Download', 'AWS access key exposed in response', '10-minute presigned URL, key removed'],
+          ],
+        },
       },
     ],
   },

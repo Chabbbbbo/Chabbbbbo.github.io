@@ -10,12 +10,14 @@ type P = { lang: Lang };
 const ko = {
   actors: { dev: '관측 장비', srv: '수집 서버' },
   overview: {
-    label: '관측 장비가 1분마다 FastAPI 수집 서버로 보내고, 서버는 두 DB에 저장하며 Grafana가 조회함',
-    every: '1분 주기',
+    label: '기상 관측 장비 N대가 1분 주기로 FastAPI 수집 서버에 센서 값을 보내고, 서버는 MySQL·MSSQL에 저장함. 현지 일기예보값은 AWS Lambda가 API로 받아 옴',
+    caption: '기상 관측 장비 N대가 1분 주기로 FastAPI 수집 서버에 센서 값을 전송하고 서버가 MySQL·MSSQL에 저장. 현지 일기예보값은 AWS Lambda가 API로 수집',
+    group: '기상 관측 장비 N대',
+    device: '장비',
     server: '수집 서버',
     grafana: 'Grafana 대시보드',
-    weather: '날씨 API',
-    reading: '측정값',
+    weather: '현지 일기예보 API',
+    reading: '센서 값',
     forecast: '예보 요청',
   },
   resend: {
@@ -27,13 +29,6 @@ const ko = {
     find: '최근 3일 중 기록 없는 분 조회',
     resend: '그 시각의 값만 재전송',
     upsert: '덮어쓰기 저장 (중복 없음)',
-  },
-  na: {
-    time: '시각',
-    rain: '강수량',
-    noRows: '10:01, 10:02 행이 아예 없음',
-    beforeCaption: '비가 오지 않은 것인지, 측정하지 못한 것인지 알 수 없음.',
-    afterCaption: '1분 단위 시각 목록을 먼저 만들고 측정값을 붙여, 빈 시각은 N/A로 남김.',
   },
   latency: {
     beforeLabel: '저장을 끝낸 뒤 응답해, 응답이 늦으면 장비가 같은 데이터를 다시 보냄',
@@ -53,11 +48,13 @@ const ko = {
 const en: typeof ko = {
   actors: { dev: 'Station', srv: 'Server' },
   overview: {
-    label: 'Stations send readings every minute to a FastAPI server, which stores them in two databases that Grafana reads',
-    every: 'every minute',
+    label: 'N weather stations send sensor readings every minute to a FastAPI collector, which stores them in MySQL and MSSQL. AWS Lambda fetches local forecasts from an API',
+    caption: 'N weather stations send sensor readings to a FastAPI collector every minute, and the server stores them in MySQL and MSSQL. AWS Lambda collects local forecasts through an API.',
+    group: 'N weather stations',
+    device: 'Station',
     server: 'collector',
     grafana: 'Grafana dashboard',
-    weather: 'weather API',
+    weather: 'local forecast API',
     reading: 'readings',
     forecast: 'forecast',
   },
@@ -70,13 +67,6 @@ const en: typeof ko = {
     find: 'Find minutes with no record (last 3 days)',
     resend: 'Resend only those minutes',
     upsert: 'Upsert (no duplicates)',
-  },
-  na: {
-    time: 'Time',
-    rain: 'Rain',
-    noRows: 'No rows at all for 10:01, 10:02',
-    beforeCaption: 'You cannot tell "no rain" from "not measured."',
-    afterCaption: 'Build the list of minutes first, then join readings. Empty minutes stay as N/A.',
   },
   latency: {
     beforeLabel: 'The server answers after saving, so a slow answer makes the station send the same data again',
@@ -106,17 +96,22 @@ export function SensorOverview({ lang }: P) {
   return (
     <Diagram
       label={t.label}
-      width={640}
-      height={200}
+      caption={t.caption}
+      width={680}
+      height={214}
+      groups={[{ id: 'devs', x: 10, y: 10, w: 150, h: 194, label: t.group }]}
       nodes={[
-        { id: 'dev', x: 10, y: 30, w: 120, h: 52, label: T[lang].actors.dev, sub: t.every, kind: 'actor' },
-        { id: 'api', x: 220, y: 30, w: 150, h: 52, label: 'FastAPI', sub: t.server },
-        { id: 'db', x: 470, y: 24, w: 150, h: 64, label: 'MySQL · MSSQL', kind: 'store' },
-        { id: 'gf', x: 470, y: 136, w: 150, h: 44, label: t.grafana },
-        { id: 'lb', x: 220, y: 136, w: 150, h: 44, label: 'AWS Lambda', sub: t.weather },
+        { id: 'd1', x: 25, y: 36, w: 120, h: 34, label: `${t.device} 1`, kind: 'actor' },
+        { id: 'd2', x: 25, y: 78, w: 120, h: 34, label: `${t.device} 2`, kind: 'actor' },
+        { id: 'more', x: 69, y: 120, w: 32, h: 26, label: '···', tone: 'muted' },
+        { id: 'dn', x: 25, y: 154, w: 120, h: 34, label: `${t.device} N`, kind: 'actor' },
+        { id: 'api', x: 262, y: 30, w: 150, h: 52, label: 'FastAPI', sub: t.server },
+        { id: 'db', x: 510, y: 24, w: 160, h: 64, label: 'MySQL · MSSQL', kind: 'store' },
+        { id: 'gf', x: 510, y: 140, w: 160, h: 44, label: t.grafana },
+        { id: 'lb', x: 262, y: 140, w: 150, h: 52, label: 'AWS Lambda', sub: t.weather },
       ]}
       edges={[
-        { from: 'dev', to: 'api', label: t.reading },
+        { from: 'devs', to: 'api', label: t.reading },
         { from: 'api', to: 'db' },
         { from: 'db', to: 'gf' },
         { from: 'api', to: 'lb', label: t.forecast },
@@ -141,70 +136,6 @@ export function Resend({ lang }: P) {
         { kind: 'msg', from: 'dev', to: 'srv', text: t.resend, tone: 'after' },
         { kind: 'msg', from: 'srv', to: 'db', text: t.upsert, tone: 'after' },
       ]}
-    />
-  );
-}
-
-export function NaTable({ lang }: P) {
-  const t = T[lang].na;
-  const head = (
-    <thead>
-      <tr>
-        <th>{t.time}</th>
-        <th>{t.rain}</th>
-      </tr>
-    </thead>
-  );
-  return (
-    <BeforeAfter
-      lang={lang}
-      before={
-        <figure className={s.figure}>
-          <table className={s.minutes}>
-            {head}
-            <tbody>
-              <tr>
-                <td>10:00</td>
-                <td>0</td>
-              </tr>
-              <tr className={s.gap}>
-                <td colSpan={2}>{t.noRows}</td>
-              </tr>
-              <tr>
-                <td>10:03</td>
-                <td>0</td>
-              </tr>
-            </tbody>
-          </table>
-          <figcaption className={s.caption}>{t.beforeCaption}</figcaption>
-        </figure>
-      }
-      after={
-        <figure className={s.figure}>
-          <table className={s.minutes}>
-            {head}
-            <tbody>
-              <tr>
-                <td>10:00</td>
-                <td>0</td>
-              </tr>
-              <tr className={s.na}>
-                <td>10:01</td>
-                <td>N/A</td>
-              </tr>
-              <tr className={s.na}>
-                <td>10:02</td>
-                <td>N/A</td>
-              </tr>
-              <tr>
-                <td>10:03</td>
-                <td>0</td>
-              </tr>
-            </tbody>
-          </table>
-          <figcaption className={s.caption}>{t.afterCaption}</figcaption>
-        </figure>
-      }
     />
   );
 }

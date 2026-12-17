@@ -3,9 +3,9 @@ import type { ComponentType } from 'react';
 import type { Lang } from '@/content/types';
 
 import { CatalogOverview, GraphModel, Hybrid, Labels } from './catalog';
-import { Config, Connector, Deploy, FactoryOverview, Workflow } from './factory';
-import { Bloat, Deadlock, FileReuse, Lease, OtaOverview, Regression, RoundTrips } from './ota';
-import { Latency, NaTable, Resend, SensorOverview } from './sensor';
+import { Config, Connector, FactoryOverview, Workflow } from './factory';
+import { Bloat, Deadlock, OtaOverview, RoundTrips } from './ota';
+import { Latency, Resend, SensorOverview } from './sensor';
 
 /**
  * 언어별 내용 데이터(content/ko, content/en의 projects.ts)는 그림을 이름으로만 가리킨다.
@@ -15,19 +15,14 @@ const figures = {
   'ota-overview': OtaOverview,
   'round-trips': RoundTrips,
   deadlock: Deadlock,
-  lease: Lease,
   bloat: Bloat,
-  regression: Regression,
-  'file-reuse': FileReuse,
   'sensor-overview': SensorOverview,
   resend: Resend,
-  'na-table': NaTable,
   latency: Latency,
   'factory-overview': FactoryOverview,
   connector: Connector,
   config: Config,
   workflow: Workflow,
-  deploy: Deploy,
   'catalog-overview': CatalogOverview,
   hybrid: Hybrid,
   'graph-model': GraphModel,

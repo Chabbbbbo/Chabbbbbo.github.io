@@ -28,6 +28,9 @@ export type DEdge = {
   labelAt?: number;
 };
 
+/** 여러 노드를 묶는 점선 테두리. 선의 from·to에 id를 쓰면 테두리에 닿는다. */
+export type DGroup = { id: string; x: number; y: number; w: number; h: number; label: string };
+
 type Point = { x: number; y: number };
 
 /** 노드 중심에서 상대 노드 중심으로 그은 선이 노드 테두리와 만나는 점 */
@@ -91,13 +94,23 @@ function Node({ node }: { node: DNode }) {
   const { x, y, w, h } = node;
   const label = lines(node.label);
   const rows = label.length + (node.sub ? 1 : 0);
-  const top = y + h / 2 - (rows * 16) / 2 + 12;
   const kind = node.kind ?? 'box';
+  // A store is a cylinder: the top ellipse takes `ry` of the height, so text centers on the body.
+  const ry = kind === 'store' ? Math.min(8, h * 0.14) : 0;
+  const top = y + h / 2 + ry / 2 - (rows * 16) / 2 + 12;
 
   return (
     <g className={`${s.node} ${s[`node-${kind}`]} ${node.tone ? s[`tone-${node.tone}`] : ''}`}>
-      <rect x={x} y={y} width={w} height={h} rx={kind === 'actor' ? h / 2 : 2} />
-      {kind === 'store' && <line x1={x} y1={y + 6} x2={x + w} y2={y + 6} />}
+      {kind === 'store' ? (
+        <>
+          <path
+            d={`M ${x} ${y + ry} V ${y + h - ry} A ${w / 2} ${ry} 0 0 0 ${x + w} ${y + h - ry} V ${y + ry} A ${w / 2} ${ry} 0 0 0 ${x} ${y + ry} Z`}
+          />
+          <ellipse cx={x + w / 2} cy={y + ry} rx={w / 2} ry={ry} />
+        </>
+      ) : (
+        <rect x={x} y={y} width={w} height={h} rx={kind === 'actor' ? h / 2 : 2} />
+      )}
       <text x={x + w / 2} textAnchor="middle">
         {label.map((l, i) => (
           <tspan key={i} x={x + w / 2} y={top + i * 16}>
@@ -119,6 +132,7 @@ export function Diagram({
   height,
   nodes,
   edges,
+  groups = [],
   caption,
   label,
 }: {
@@ -126,11 +140,12 @@ export function Diagram({
   height: number;
   nodes: DNode[];
   edges: DEdge[];
+  groups?: DGroup[];
   caption?: string;
   /** 화면 낭독기용 설명 */
   label: string;
 }) {
-  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const byId = new Map<string, DNode>([...groups, ...nodes].map((n) => [n.id, n]));
   return (
     <figure className={s.figure}>
       <div className={s.scroll}>
@@ -141,6 +156,14 @@ export function Diagram({
           role="img"
           aria-label={label}
         >
+          {groups.map((g) => (
+            <g key={g.id} className={s.group}>
+              <rect x={g.x} y={g.y} width={g.w} height={g.h} rx={6} />
+              <text x={g.x + 12} y={g.y + 18}>
+                {g.label}
+              </text>
+            </g>
+          ))}
           {edges.map((e, i) => (
             <Fragment key={i}>
               <Edge edge={e} nodes={byId} />

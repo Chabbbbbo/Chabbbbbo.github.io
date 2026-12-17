@@ -1,9 +1,9 @@
 import type { Content } from '../types';
 
-import { certificates, education, jobs, recognitions, sideProjects } from './career';
+import { awards, education, jobs, languages } from './career';
 import { profile } from './profile';
 import { projects } from './projects';
 import { skills } from './skills';
 import { ui } from './ui';
 
-export const en: Content = { ui, profile, jobs, sideProjects, education, recognitions, certificates, projects, skills };
+export const en: Content = { ui, profile, jobs, education, awards, languages, projects, skills };
