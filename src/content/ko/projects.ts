@@ -90,7 +90,7 @@ export const projects: Project[] = [
     role: 'Data Engineer',
     stack: ['Python', 'Airflow', 'Zenoh', 'AWS', 'GitHub Actions'],
     summary:
-      'Smart Factory 현장의 이미지·센서 데이터를 받아 S3와 InfluxDB에 저장하는 실시간 수집 파이프라인 (수집·저장 로직, 수집 경로 등록부터 수집 서비스 기동까지 잇는 Airflow 워크플로, Zenoh 수집 컨테이너, 배포 담당)',
+      'Smart Factory 현장의 이미지·센서 데이터를 받아 S3에 저장하는 실시간 수집 파이프라인 (수집 경로별 저장 설정, 수집 경로 등록부터 수집 서비스 기동까지 잇는 Airflow 워크플로, Zenoh 수집 컨테이너, 배포 담당)',
     overview: 'factory-overview',
     cases: [
       {
@@ -98,10 +98,10 @@ export const projects: Project[] = [
         title: '발행·구독(pub/sub) 기반 수집',
         metric: '설정 변경만으로 장비 추가',
         problem:
-          '현장 이미지·센서 데이터를 실시간으로 수집·보관해야 했으나, 토픽마다 같은 수집·저장 로직이 반복되어 장비가 늘수록 코드도 함께 증가함',
+          '현장 이미지·센서 데이터를 실시간으로 수집·보관해야 했음. 장비마다 수집 코드를 따로 두면 장비가 늘수록 코드와 배포 대상도 함께 늘어남',
         solution:
-          '발행·구독(pub/sub) 방식으로 데이터를 수신해 Amazon S3와 InfluxDB에 저장하는 파이프라인 구축. 반복되던 수집·저장 로직을 공통 커넥터로 모듈화하고 장비별 차이는 설정으로 분리',
-        result: '수신한 데이터를 즉시 S3와 InfluxDB에 적재. 새 장비는 코드 수정 없이 설정 변경만으로 추가',
+          '발행·구독(pub/sub)으로 데이터를 받는 Zenoh 라우터 하나를 두고, S3 저장 플러그인으로 Amazon S3에 저장. 수집 경로는 "어떤 메시지 키를 어느 버킷에 저장할지"를 적은 설정 항목 하나로 분리',
+        result: '수신한 데이터를 즉시 S3에 적재. 새 장비는 코드 수정 없이 설정 항목 추가만으로 연결',
         figure: 'connector',
       },
       {

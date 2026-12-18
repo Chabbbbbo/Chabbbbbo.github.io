@@ -91,7 +91,7 @@ export const projects: Project[] = [
     role: 'Data Engineer',
     stack: ['Python', 'Airflow', 'Zenoh', 'AWS', 'GitHub Actions'],
     summary:
-      'A real-time ingestion pipeline that receives image and sensor data from a Smart Factory floor and stores it in S3 and InfluxDB (owned the collection and storage logic, the Airflow workflow from path registration to starting the collector, the Zenoh collector container, and deployment)',
+      'A real-time ingestion pipeline that receives image and sensor data from a Smart Factory floor and stores it in S3 (owned the per-path storage config, the Airflow workflow from path registration to starting the collector, the Zenoh collector container, and deployment)',
     overview: 'factory-overview',
     cases: [
       {
@@ -99,10 +99,10 @@ export const projects: Project[] = [
         title: 'Pub/sub-based ingestion',
         metric: 'New devices added by config only',
         problem:
-          'Image and sensor data from the floor had to be collected and kept in real time, but the same collection and storage logic was repeated for every topic, so code grew with each new device',
+          'Image and sensor data from the floor had to be collected and kept in real time. Separate collection code per device would make both the code and the deployments grow with each new device',
         solution:
-          'Built a pipeline that receives data through publish/subscribe and stores it in Amazon S3 and InfluxDB. Modularized the repeated collection and storage logic into a shared connector and moved per-device differences into configuration',
-        result: 'Received data is written to S3 and InfluxDB immediately. New devices are added by changing configuration, with no code change',
+          'Set up one Zenoh router that receives data through publish/subscribe and writes it to Amazon S3 with the S3 storage plugin. Each collection path is a single config entry that says which message key goes to which bucket',
+        result: 'Received data is written to S3 immediately. A new device is connected by adding one config entry, with no code change',
         figure: 'connector',
       },
       {
