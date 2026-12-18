@@ -122,7 +122,7 @@ export const projects: Project[] = [
         metric: 'Register → start → report status',
         problem: 'After a collection path was registered, preparing storage, applying the config, and restarting the service were done by hand',
         solution:
-          'Split the work into a branching workflow that receives path registration events and decides the job type, and one workflow per job type. Connected ECS redeployment through GitHub Actions and status reporting in Airflow, and kept "redeploy requested" separate from "redeploy finished"',
+          'Split the work into a branching workflow that receives path registration events and decides the job type, and one workflow per job type. Connected ECS redeployment through the ECS API and status reporting in Airflow, and kept "redeploy requested" separate from "redeploy finished"',
         result:
           'A new job type only needs a new job workflow. The status is reported as "running" only after the deployment is confirmed complete',
         figure: 'workflow',

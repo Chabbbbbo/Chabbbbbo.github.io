@@ -9,8 +9,8 @@ type P = { lang: Lang };
 
 const ko = {
   overview: {
-    label: '수집 경로 등록 이벤트를 받은 Airflow가 S3 수집 설정을 바꾸고 GitHub Actions로 ECS를 재배포하며, ECS Fargate의 Zenoh 수집 컨테이너가 시작 시 설정을 읽어 현장 데이터를 S3와 InfluxDB에 저장',
-    caption: 'Airflow가 수집 경로 등록 이벤트를 받아 S3 수집 설정을 변경하고 GitHub Actions로 ECS를 재배포. ECS Fargate에서 실행되는 Zenoh 수집 컨테이너가 시작 시 설정을 읽어 현장 데이터를 S3와 InfluxDB에 저장',
+    label: '수집 경로 등록 이벤트를 받은 Airflow가 S3 수집 설정을 바꾸고 ECS 재배포를 직접 요청하며, ECS Fargate의 Zenoh 수집 컨테이너가 시작 시 설정을 읽어 현장 데이터를 S3와 InfluxDB에 저장. GitHub Actions는 코드가 바뀔 때 이미지 배포만 담당',
+    caption: 'Airflow가 수집 경로 등록 이벤트를 받아 S3 수집 설정을 변경하고 ECS API로 재배포를 요청한 뒤 완료를 확인. ECS Fargate에서 실행되는 Zenoh 수집 컨테이너가 시작 시 설정을 읽어 현장 데이터를 S3와 InfluxDB에 저장. GitHub Actions는 코드가 바뀔 때 이미지 빌드·배포만 담당',
     user: '사용자',
     register: '수집 경로 등록',
     platform: '플랫폼 서버',
@@ -21,8 +21,9 @@ const ko = {
     field: '현장 장비',
     fieldSub: '이미지·센서',
     edit: '설정 변경',
-    request: '재배포 요청',
-    redeploy: 'ECS 재배포',
+    redeploy: '재배포 요청 · 완료 확인',
+    gha: '코드 변경 시',
+    image: '이미지 배포',
     pull: '시작 시 설정 읽기',
   },
   connector: {
@@ -63,8 +64,8 @@ const ko = {
 
 const en: typeof ko = {
   overview: {
-    label: 'On a path registration event, Airflow updates the collection config in S3 and redeploys ECS through GitHub Actions; the Zenoh collector on ECS Fargate reads the config at startup and stores field data in S3 and InfluxDB',
-    caption: 'Airflow receives the path registration event, updates the collection config in S3, and redeploys ECS through GitHub Actions. The Zenoh collector running on ECS Fargate reads the config at startup and stores field data in S3 and InfluxDB.',
+    label: 'On a path registration event, Airflow updates the collection config in S3 and requests the ECS redeploy itself; the Zenoh collector on ECS Fargate reads the config at startup and stores field data in S3 and InfluxDB. GitHub Actions only deploys images when the code changes',
+    caption: 'Airflow receives the path registration event, updates the collection config in S3, requests the redeploy through the ECS API, and waits until it completes. The Zenoh collector running on ECS Fargate reads the config at startup and stores field data in S3 and InfluxDB. GitHub Actions only builds and deploys the image when the code changes.',
     user: 'User',
     register: 'registers a path',
     platform: 'Platform server',
@@ -75,8 +76,9 @@ const en: typeof ko = {
     field: 'Field devices',
     fieldSub: 'image · sensor',
     edit: 'update',
-    request: 'request redeploy',
-    redeploy: 'ECS redeploy',
+    redeploy: 'redeploy · check',
+    gha: 'on code change',
+    image: 'image deploy',
     pull: 'read at startup',
   },
   connector: {
@@ -131,7 +133,7 @@ export function FactoryOverview({ lang }: P) {
         { id: 'pf', x: 170, y: 24, w: 130, h: 52, label: t.platform, sub: t.events },
         { id: 'af', x: 340, y: 24, w: 130, h: 52, label: 'Airflow', sub: t.airflow },
         { id: 'cfg', x: 550, y: 18, w: 120, h: 64, label: 'S3', sub: t.config, kind: 'store' },
-        { id: 'gha', x: 340, y: 124, w: 130, h: 40, label: 'GitHub Actions' },
+        { id: 'gha', x: 10, y: 124, w: 130, h: 52, label: 'GitHub Actions', sub: t.gha },
         { id: 'zn', x: 325, y: 248, w: 150, h: 52, label: t.collector },
         { id: 'field', x: 10, y: 248, w: 120, h: 52, label: t.field, sub: t.fieldSub, kind: 'actor' },
         { id: 'data', x: 560, y: 212, w: 110, h: 46, label: 'S3', kind: 'store' },
@@ -141,8 +143,8 @@ export function FactoryOverview({ lang }: P) {
         { from: 'user', to: 'pf' },
         { from: 'pf', to: 'af' },
         { from: 'af', to: 'cfg', label: t.edit },
-        { from: 'af', to: 'gha', label: t.request },
-        { from: 'gha', to: 'ecs', label: t.redeploy },
+        { from: 'af', to: 'ecs', label: t.redeploy },
+        { from: 'gha', to: 'ecs', label: t.image },
         { from: 'cfg', to: 'zn', label: t.pull, dashed: true, labelAt: 0.4 },
         { from: 'field', to: 'zn', label: 'pub/sub' },
         { from: 'zn', to: 'data' },
